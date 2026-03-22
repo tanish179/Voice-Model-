@@ -1,0 +1,287 @@
+:root {
+    --bg: #080c12;
+    --surface: rgba(255, 255, 255, 0.04);
+    --surface-border: rgba(255, 255, 255, 0.08);
+    --teal: #00e5c3;
+    --amber: #f5a623;
+    --coral: #ff5f5f;
+    --text: #d4e0f0;
+    --text-muted: rgba(212, 224, 240, 0.6);
+    --panel-blur: blur(20px);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Inter', sans-serif;
+}
+
+body {
+    background-color: var(--bg);
+    color: var(--text);
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+}
+
+.app-container {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+}
+
+/* Ambient Background */
+.ambient-glow {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 800px;
+    height: 800px;
+    background: radial-gradient(circle, rgba(0,229,195,0.03) 0%, rgba(8,12,18,0) 70%);
+    pointer-events: none;
+    z-index: 0;
+    transition: background 1s ease;
+}
+
+/* Transcript Panel */
+.transcript-panel {
+    z-index: 10;
+    margin-top: 40px;
+    width: 90%;
+    max-width: 600px;
+    height: 35vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 12px;
+    padding: 20px;
+    background: var(--surface);
+    backdrop-filter: var(--panel-blur);
+    border: 1px solid var(--surface-border);
+    border-radius: 24px;
+    overflow-y: hidden;
+    /* Fade out top */
+    mask-image: linear-gradient(to bottom, transparent 0%, black 20%, black 100%);
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 20%, black 100%);
+}
+
+.message-pill {
+    max-width: 80%;
+    padding: 12px 18px;
+    border-radius: 20px;
+    font-size: 15px;
+    line-height: 1.5;
+    animation: slideIn 0.3s ease forwards;
+    opacity: 0;
+}
+
+@keyframes slideIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.message-user {
+    align-self: flex-end;
+    background: rgba(0, 229, 195, 0.1);
+    color: var(--teal);
+    border: 1px solid rgba(0, 229, 195, 0.2);
+    border-bottom-right-radius: 4px;
+}
+
+.message-bot {
+    align-self: flex-start;
+    background: rgba(255, 95, 95, 0.1);
+    color: var(--coral);
+    border: 1px solid rgba(255, 95, 95, 0.2);
+    border-bottom-left-radius: 4px;
+}
+
+/* Center Stage (Orb & Visualizer) */
+.center-stage {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 300px;
+    width: 300px;
+}
+
+.visualizer-container {
+    position: absolute;
+    width: 300px;
+    height: 300px;
+    pointer-events: none;
+    z-index: 1;
+}
+
+canvas#waveformCanvas {
+    width: 100%;
+    height: 100%;
+}
+
+/* Orb Button */
+.orb {
+    position: relative;
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    background: none;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 2;
+    outline: none;
+}
+
+.orb-core {
+    position: absolute;
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background: #121822; /* Dark core */
+    box-shadow: inset 0 0 20px rgba(0,0,0,0.5);
+    z-index: 3;
+    transition: all 0.5s ease;
+}
+
+.mic-icon {
+    position: absolute;
+    z-index: 4;
+    color: var(--teal);
+    width: 32px;
+    height: 32px;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.orb-ring {
+    position: absolute;
+    border-radius: 50%;
+    border: 2px solid transparent;
+    transition: all 0.5s ease;
+}
+
+.ring-1 { width: 100px; height: 100px; }
+.ring-2 { width: 120px; height: 120px; }
+
+/* States */
+/* IDLE */
+.state-idle .orb-core {
+    box-shadow: 0 0 30px rgba(0, 229, 195, 0.2);
+    animation: breathe 4s infinite ease-in-out;
+}
+.state-idle .ring-1 {
+    border-color: rgba(0, 229, 195, 0.3);
+    animation: spinRotate 10s linear infinite;
+}
+.state-idle .ring-2 {
+    border-color: rgba(0, 229, 195, 0.1);
+    animation: spinRotate 15s reverse linear infinite;
+}
+
+/* LISTENING */
+.state-listening .orb-core {
+    background: rgba(0, 229, 195, 0.1);
+    box-shadow: 0 0 40px rgba(0, 229, 195, 0.4);
+}
+.state-listening .mic-icon {
+    opacity: 1;
+    color: var(--teal);
+}
+.state-listening .ring-1, .state-listening .ring-2 {
+    border-color: var(--teal);
+    animation: pulseRing 1.5s infinite ease-out;
+}
+
+/* THINKING */
+.state-thinking .orb-core {
+    box-shadow: 0 0 40px rgba(245, 166, 35, 0.4);
+}
+.state-thinking .ring-1 {
+    border-color: transparent transparent var(--amber) transparent;
+    animation: thinkSpin 1s cubic-bezier(0.68, -0.55, 0.265, 1.55) infinite;
+}
+.state-thinking .ring-2 {
+    border-color: var(--amber) transparent transparent transparent;
+    animation: thinkSpin 1.5s reverse cubic-bezier(0.68, -0.55, 0.265, 1.55) infinite;
+}
+
+/* SPEAKING */
+.state-speaking .orb-core {
+    box-shadow: 0 0 50px rgba(255, 95, 95, 0.5);
+    background: rgba(255, 95, 95, 0.05);
+}
+.state-speaking .ring-1, .state-speaking .ring-2 {
+    border-color: var(--coral);
+    animation: speakRipple 2s infinite cubic-bezier(0.1, 0.6, 0.3, 1);
+}
+
+/* Animations */
+@keyframes breathe {
+    0%, 100% { transform: scale(1); filter: brightness(1); }
+    50% { transform: scale(1.05); filter: brightness(1.2); }
+}
+@keyframes spinRotate {
+    100% { transform: rotate(360deg); }
+}
+@keyframes pulseRing {
+    0% { transform: scale(0.8); opacity: 1; }
+    100% { transform: scale(1.5); opacity: 0; }
+}
+@keyframes thinkSpin {
+    100% { transform: rotate(360deg); }
+}
+@keyframes speakRipple {
+    0% { transform: scale(0.6); opacity: 1; border-width: 4px; }
+    100% { transform: scale(2); opacity: 0; border-width: 1px; }
+}
+
+/* Status Bar */
+.status-bar {
+    z-index: 10;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 10px 24px;
+    background: var(--surface);
+    backdrop-filter: var(--panel-blur);
+    border: 1px solid var(--surface-border);
+    border-radius: 100px;
+}
+
+.status-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
+.ping-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--teal);
+    box-shadow: 0 0 8px var(--teal);
+}
+
+.status-divider {
+    width: 1px;
+    height: 12px;
+    background: var(--surface-border);
+}
+
+.status-error { background: var(--coral); box-shadow: 0 0 8px var(--coral); }
+.status-warn { background: var(--amber); box-shadow: 0 0 8px var(--amber); }

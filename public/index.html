@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Anigrativity Voice Chatbot</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Background ambient effects -->
+        <div class="ambient-glow"></div>
+
+        <!-- Floating Transcript Panel -->
+        <div class="transcript-panel" id="transcriptPanel">
+            <!-- Messages will be injected here -->
+        </div>
+
+        <!-- Center Stage: Orb & Visualizer -->
+        <div class="center-stage">
+            <div class="visualizer-container">
+                <canvas id="waveformCanvas" width="300" height="300"></canvas>
+            </div>
+            
+            <button id="orbButton" class="orb state-idle">
+                <i data-lucide="mic" class="mic-icon"></i>
+                <div class="orb-core"></div>
+                <div class="orb-ring ring-1"></div>
+                <div class="orb-ring ring-2"></div>
+                <div class="orb-ripple"></div>
+            </button>
+        </div>
+
+        <!-- Model Status Bar -->
+        <div class="status-bar">
+            <div class="status-item">
+                <div class="ping-dot" id="stt-ping"></div>
+                <span class="model-name">STT: whisper-large-v3</span>
+            </div>
+            <div class="status-divider"></div>
+            <div class="status-item">
+                <div class="ping-dot" id="llm-ping"></div>
+                <span class="model-name">LLM: qwen3-32b</span>
+            </div>
+            <div class="status-divider"></div>
+            <div class="status-item">
+                <div class="ping-dot" id="tts-ping"></div>
+                <span class="model-name">TTS: kokoro (8001)</span>
+            </div>
+        </div>
+    </div>
+    
+    <script type="module" src="app.js"></script>
+</body>
+</html>
